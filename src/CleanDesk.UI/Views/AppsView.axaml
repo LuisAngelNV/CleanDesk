@@ -1,0 +1,137 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:CleanDesk.UI.ViewModels"
+             x:Class="CleanDesk.UI.Views.AppsView"
+             x:DataType="vm:MainWindowViewModel">
+
+  <Grid RowDefinitions="Auto, *, Auto" RowSpacing="12">
+
+    <!-- Header & Search Bar -->
+    <StackPanel Grid.Row="0" Spacing="8">
+      <Grid ColumnDefinitions="*, Auto">
+        <StackPanel>
+          <TextBlock Text="Programas Instalados y Limpieza de Remanentes" FontSize="20" FontWeight="Bold" Foreground="White" />
+          <TextBlock Text="Componentes del sistema, drivers, actualizaciones KB y runtimes críticos están ocultos por seguridad."
+                     FontSize="12" Foreground="#94A3B8" />
+        </StackPanel>
+        <Button Grid.Column="1" Classes="primary" Content="Cargar / Actualizar Programas"
+                Command="{Binding LoadInstalledAppsCommand}" IsEnabled="{Binding !IsBusy}" VerticalAlignment="Center" />
+      </Grid>
+
+      <Grid ColumnDefinitions="*, 14, *" >
+        <TextBox Grid.Column="0" PlaceholderText="Filtrar programas instalados por nombre o fabricante..."
+                 Text="{Binding AppSearchFilter}" />
+        <Grid Grid.Column="2" ColumnDefinitions="*, Auto" ColumnSpacing="8">
+          <TextBox PlaceholderText="Buscar remanentes huérfanos por nombre (ej. Spotify)..."
+                   Text="{Binding RemnantSearchQuery}" />
+          <Button Grid.Column="1" Content="Buscar Huérfanos"
+                  Command="{Binding ScanRemnantsByQueryCommand}" IsEnabled="{Binding !IsBusy}" />
+        </Grid>
+      </Grid>
+    </StackPanel>
+
+    <!-- Main Split: Installed Apps (Left) + Selected App & Remnants (Right) -->
+    <Grid Grid.Row="1" ColumnDefinitions="360, *" ColumnSpacing="14">
+
+      <!-- Installed Apps List -->
+      <Border Grid.Column="0" Classes="card" Padding="8">
+        <DockPanel>
+          <TextBlock DockPanel.Dock="Top" Text="Aplicaciones de Usuario" FontWeight="Bold" Foreground="#E2E8F0" Margin="6,4,6,8" />
+          <ListBox ItemsSource="{Binding FilteredInstalledApps}"
+                   SelectedItem="{Binding SelectedInstalledApp}"
+                   Background="Transparent">
+            <ListBox.ItemTemplate>
+              <DataTemplate x:DataType="vm:InstalledAppViewModel">
+                <StackPanel Spacing="2" Margin="2,4">
+                  <TextBlock Text="{Binding Name}" FontWeight="SemiBold" FontSize="13" TextTrimming="CharacterEllipsis" />
+                  <Grid ColumnDefinitions="*, Auto">
+                    <TextBlock Text="{Binding Publisher}" FontSize="11" Foreground="#94A3B8" TextTrimming="CharacterEllipsis" />
+                    <TextBlock Grid.Column="1" Text="{Binding SizeFormatted}" FontSize="11" Foreground="#FBBF24" FontWeight="SemiBold" Margin="8,0,0,0" />
+                  </Grid>
+                </StackPanel>
+              </DataTemplate>
+            </ListBox.ItemTemplate>
+          </ListBox>
+        </DockPanel>
+      </Border>
+
+      <!-- Right Column: Selected App Actions + Remnants Found -->
+      <Grid Grid.Column="1" RowDefinitions="Auto, *" RowSpacing="12">
+
+        <!-- Selected App Card -->
+        <Border Grid.Row="0" Classes="card" Padding="14">
+          <StackPanel Spacing="8">
+            <TextBlock Text="Detalle de Aplicación Seleccionada" FontWeight="Bold" Foreground="#93C5FD" FontSize="13" />
+            <Grid ColumnDefinitions="*, Auto" ColumnSpacing="12">
+              <StackPanel Spacing="3" IsVisible="{Binding SelectedInstalledApp, Converter={x:Static ObjectConverters.IsNotNull}}">
+                <TextBlock Text="{Binding SelectedInstalledApp.Name}" FontSize="16" FontWeight="Bold" Foreground="White" TextTrimming="CharacterEllipsis" />
+                <TextBlock Text="{Binding SelectedInstalledApp.Publisher, StringFormat='Fabricante / ID: {0}'}" FontSize="12" Foreground="#CBD5E1" />
+                <TextBlock Text="{Binding SelectedInstalledApp.Version, StringFormat='Versión: {0}'}" FontSize="12" Foreground="#94A3B8" />
+                <TextBlock Text="{Binding SelectedInstalledApp.SourceScope, StringFormat='Origen: {0}'}" FontSize="11" Foreground="#94A3B8" />
+                <TextBlock Text="{Binding SelectedInstalledApp.InstallLocationDisplay, StringFormat='Ubicación: {0}'}" FontSize="11" Foreground="#64748B" TextTrimming="CharacterEllipsis" />
+              </StackPanel>
+
+              <TextBlock Text="Haz clic en 'Cargar / Actualizar Programas' para listar tus aplicaciones instaladas."
+                         Foreground="#94A3B8" FontSize="12" TextWrapping="Wrap"
+                         IsVisible="{Binding SelectedInstalledApp, Converter={x:Static ObjectConverters.IsNull}}" />
+
+              <StackPanel Grid.Column="1" Spacing="8" VerticalAlignment="Center">
+                <Button Classes="danger" Content="Desinstalar Programa"
+                        Command="{Binding UninstallSelectedAppCommand}"
+                        IsEnabled="{Binding !IsBusy}" />
+                <Button Classes="primary" Content="🔍 Buscar Remanentes"
+                        Command="{Binding ScanRemnantsForSelectedAppCommand}"
+                        IsEnabled="{Binding !IsBusy}" />
+              </StackPanel>
+            </Grid>
+          </StackPanel>
+        </Border>
+
+        <!-- Remnants List -->
+        <Border Grid.Row="1" Classes="card" Padding="10">
+          <DockPanel>
+            <Grid DockPanel.Dock="Top" ColumnDefinitions="*, Auto, Auto, Auto" ColumnSpacing="8" Margin="0,0,0,8">
+              <TextBlock Text="Posibles Remanentes (AppData / ~/Library)" FontWeight="Bold" Foreground="#E2E8F0" VerticalAlignment="Center" />
+              <TextBlock Grid.Column="1" Text="{Binding RemnantsSelectionSummary}" VerticalAlignment="Center" Foreground="#34D399" FontSize="12" FontWeight="SemiBold" Margin="0,0,8,0" />
+              <Button Grid.Column="2" Content="Seleccionar todos" Command="{Binding SelectAllRemnantsCommand}" FontSize="12" Padding="10,4" />
+              <Button Grid.Column="3" Content="Limpiar selección" Command="{Binding ClearRemnantsSelectionCommand}" FontSize="12" Padding="10,4" />
+            </Grid>
+
+            <ListBox ItemsSource="{Binding FoundRemnants}" Background="Transparent" x:CompileBindings="False">
+              <ListBox.ItemTemplate>
+                <DataTemplate>
+                  <Grid ColumnDefinitions="Auto, *, 145, 85, Auto" ColumnSpacing="10" Margin="2,4">
+                    <CheckBox IsChecked="{Binding IsSelected}" IsEnabled="{Binding CanAutoClean}" VerticalAlignment="Center" />
+                    <StackPanel Grid.Column="1" Spacing="2">
+                      <TextBlock Text="{Binding Name}" FontWeight="SemiBold" Foreground="White" FontSize="13" />
+                      <TextBlock Text="{Binding FullPath}" FontSize="11" Foreground="#94A3B8" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding FullPath}" />
+                      <TextBlock Text="{Binding MatchReason}" FontSize="11" Foreground="#64748B" TextWrapping="Wrap" />
+                    </StackPanel>
+                    <Border Grid.Column="2" Background="#1E293B" CornerRadius="4" Padding="6,2" VerticalAlignment="Center" HorizontalAlignment="Center">
+                      <TextBlock Text="{Binding KindLabel}" FontSize="11" Foreground="#93C5FD" />
+                    </Border>
+                    <TextBlock Grid.Column="3" Text="{Binding SizeFormatted}" VerticalAlignment="Center" HorizontalAlignment="Right" Foreground="#34D399" FontWeight="Bold" FontSize="12" />
+                    <Button Grid.Column="4" Content="Abrir" FontSize="11" Padding="8,3" VerticalAlignment="Center"
+                            Command="{Binding $parent[UserControl].DataContext.OpenPathInExplorerCommand}"
+                            CommandParameter="{Binding FullPath}" />
+                  </Grid>
+                </DataTemplate>
+              </ListBox.ItemTemplate>
+            </ListBox>
+          </DockPanel>
+        </Border>
+      </Grid>
+    </Grid>
+
+    <!-- Bottom Action Bar -->
+    <Border Grid.Row="2" Classes="card" Padding="12">
+      <Grid ColumnDefinitions="*, Auto, Auto" ColumnSpacing="10">
+        <TextBlock Text="Los remanentes inician desmarcados por seguridad; nunca se seleccionan carpetas raíz de fabricantes (Microsoft, Google, Adobe)."
+                   VerticalAlignment="Center" Foreground="#94A3B8" FontSize="12" TextWrapping="Wrap" />
+        <Button Grid.Column="1" Content="🔍 Simular (Dry-Run)" Command="{Binding DryRunRemnantsCommand}" IsEnabled="{Binding !IsBusy}" />
+        <Button Grid.Column="2" Classes="safe" Content="🗑️ Enviar Remanentes a Papelera" Command="{Binding CleanSelectedRemnantsCommand}" IsEnabled="{Binding !IsBusy}" />
+      </Grid>
+    </Border>
+
+  </Grid>
+</UserControl>

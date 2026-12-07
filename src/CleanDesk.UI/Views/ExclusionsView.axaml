@@ -1,0 +1,143 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:CleanDesk.UI.ViewModels"
+             xmlns:models="using:CleanDesk.Core.Models"
+             x:Class="CleanDesk.UI.Views.ExclusionsView"
+             x:DataType="vm:MainWindowViewModel">
+
+  <ScrollViewer>
+    <StackPanel Spacing="14">
+      <TextBlock Text="Exclusiones, Seguridad y Bitácora" FontSize="20" FontWeight="Bold" Foreground="White" />
+
+      <Border Classes="card">
+        <StackPanel Spacing="8">
+          <TextBlock Text="Política General" FontWeight="Bold" Foreground="#93C5FD" />
+          <CheckBox Content="Enviar siempre a Papelera por defecto (recomendado)" IsChecked="{Binding PreferTrashOverDelete}" />
+        </StackPanel>
+      </Border>
+
+      <Grid ColumnDefinitions="*, *" ColumnSpacing="14">
+        <!-- Custom Excluded Folders -->
+        <Border Grid.Column="0" Classes="card">
+          <StackPanel Spacing="10">
+            <TextBlock Text="Carpetas Excluidas por Ti" FontWeight="Bold" Foreground="White" />
+            <Grid ColumnDefinitions="*, Auto, Auto" ColumnSpacing="6">
+              <TextBox PlaceholderText="Ruta de carpeta..." Text="{Binding NewExclusionFolder}" />
+              <Button Grid.Column="1" Content="Elegir..." Command="{Binding BrowseAndAddExclusionFolderCommand}" />
+              <Button Grid.Column="2" Classes="primary" Content="Agregar" Command="{Binding AddExclusionFolderCommand}" />
+            </Grid>
+            <ItemsControl ItemsSource="{Binding UserExcludedFolders}" x:CompileBindings="False">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate>
+                  <Grid ColumnDefinitions="*, Auto" Margin="0,2">
+                    <TextBlock Text="{Binding}" VerticalAlignment="Center" FontSize="12" Foreground="#CBD5E1" TextTrimming="CharacterEllipsis" />
+                    <Button Grid.Column="1" Content="Quitar" FontSize="11" Padding="8,2"
+                            Command="{Binding $parent[UserControl].DataContext.RemoveExclusionFolderCommand}"
+                            CommandParameter="{Binding}" />
+                  </Grid>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </StackPanel>
+        </Border>
+
+        <!-- Protected Extensions -->
+        <Border Grid.Column="1" Classes="card">
+          <StackPanel Spacing="10">
+            <TextBlock Text="Extensiones Protegidas (Nunca tocar)" FontWeight="Bold" Foreground="White" />
+            <Grid ColumnDefinitions="*, Auto" ColumnSpacing="6">
+              <TextBox PlaceholderText="Ej. .db, .sqlite, .wallet" Text="{Binding NewProtectedExtension}" />
+              <Button Grid.Column="1" Classes="primary" Content="Agregar" Command="{Binding AddProtectedExtensionCommand}" />
+            </Grid>
+            <ItemsControl ItemsSource="{Binding ProtectedExtensions}" x:CompileBindings="False">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate>
+                  <Grid ColumnDefinitions="*, Auto" Margin="0,2">
+                    <TextBlock Text="{Binding}" VerticalAlignment="Center" FontSize="12" Foreground="#CBD5E1" />
+                    <Button Grid.Column="1" Content="Quitar" FontSize="11" Padding="8,2"
+                            Command="{Binding $parent[UserControl].DataContext.RemoveProtectedExtensionCommand}"
+                            CommandParameter="{Binding}" />
+                  </Grid>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </StackPanel>
+        </Border>
+      </Grid>
+
+      <!-- Immutable System Roots -->
+      <Border Classes="card">
+        <StackPanel Spacing="8">
+          <TextBlock Text="Rutas Protegidas Inmutables del Sistema y Usuario" FontWeight="Bold" Foreground="#FCD34D" />
+          <ListBox ItemsSource="{Binding ProtectedSystemPaths}" MaxHeight="140" Background="#141821">
+            <ListBox.ItemTemplate>
+              <DataTemplate x:DataType="x:String">
+                <TextBlock Text="{Binding}" FontSize="12" Foreground="#94A3B8" />
+              </DataTemplate>
+            </ListBox.ItemTemplate>
+          </ListBox>
+        </StackPanel>
+      </Border>
+
+      <!-- Audit Log -->
+      <Border Classes="card">
+        <StackPanel Spacing="10">
+          <Grid ColumnDefinitions="*, Auto">
+            <TextBlock Text="Bitácora de Operaciones (haz clic en una entrada para ver lo eliminado y posibles residuos)" FontWeight="Bold" Foreground="White" VerticalAlignment="Center" />
+            <Button Grid.Column="1" Content="Limpiar bitácora" Command="{Binding ClearAuditLogCommand}" FontSize="12" />
+          </Grid>
+          <ListBox ItemsSource="{Binding AuditEntries}" SelectedItem="{Binding SelectedAuditEntry}" MaxHeight="180" Background="#141821">
+            <ListBox.ItemTemplate>
+              <DataTemplate x:DataType="models:AuditLogEntry">
+                <Grid ColumnDefinitions="130, 120, *" ColumnSpacing="10" Margin="0,2">
+                  <TextBlock Text="{Binding TimestampUtc, StringFormat='{}{0:yyyy-MM-dd HH:mm}'}" FontSize="11" Foreground="#94A3B8" />
+                  <TextBlock Grid.Column="1" Text="{Binding Mode}" FontSize="11" Foreground="#60A5FA" FontWeight="SemiBold" />
+                  <TextBlock Grid.Column="2" Text="{Binding Summary}" FontSize="12" Foreground="#E2E8F0" TextWrapping="Wrap" />
+                </Grid>
+              </DataTemplate>
+            </ListBox.ItemTemplate>
+          </ListBox>
+
+          <!-- Selected Audit Entry Details -->
+          <Border Background="#141821" BorderBrush="#2B3242" BorderThickness="1" CornerRadius="8" Padding="12"
+                  IsVisible="{Binding SelectedAuditEntry, Converter={x:Static ObjectConverters.IsNotNull}}">
+            <StackPanel Spacing="10">
+              <Grid ColumnDefinitions="*, Auto">
+                <TextBlock Text="{Binding SelectedAuditEntry.Operation, StringFormat='Detalle: {0}'}" FontWeight="Bold" Foreground="#93C5FD" />
+                <Button Grid.Column="1" Classes="primary" Content="🔍 Re-verificar remanentes de esta app"
+                        Command="{Binding ReverifyAuditEntryRemnantsCommand}"
+                        IsVisible="{Binding CanReverifySelectedAuditApp}"
+                        FontSize="12" Padding="10,4" />
+              </Grid>
+
+              <TextBlock Text="Elementos eliminados / procesados:" FontSize="12" FontWeight="SemiBold" Foreground="#CBD5E1" />
+              <ListBox ItemsSource="{Binding SelectedAuditAffectedPaths}" MaxHeight="120" Background="#0F131A">
+                <ListBox.ItemTemplate>
+                  <DataTemplate x:DataType="x:String">
+                    <TextBlock Text="{Binding}" FontSize="11" Foreground="#94A3B8" TextWrapping="Wrap" />
+                  </DataTemplate>
+                </ListBox.ItemTemplate>
+              </ListBox>
+
+              <StackPanel Spacing="6" IsVisible="{Binding HasSelectedAuditRemainingPaths}">
+                <TextBlock Text="⚠️ Carpetas / residuos detectados tras terminar (puedes abrir su ubicación):" FontSize="12" FontWeight="SemiBold" Foreground="#FCD34D" />
+                <ListBox ItemsSource="{Binding SelectedAuditRemainingPaths}" MaxHeight="120" Background="#0F131A" x:CompileBindings="False">
+                  <ListBox.ItemTemplate>
+                    <DataTemplate>
+                      <Grid ColumnDefinitions="*, Auto" ColumnSpacing="8">
+                        <TextBlock Text="{Binding}" FontSize="11" Foreground="#FDE68A" TextWrapping="Wrap" VerticalAlignment="Center" />
+                        <Button Grid.Column="1" Content="Abrir" FontSize="11" Padding="8,2"
+                                Command="{Binding $parent[UserControl].DataContext.OpenPathInExplorerCommand}"
+                                CommandParameter="{Binding}" />
+                      </Grid>
+                    </DataTemplate>
+                  </ListBox.ItemTemplate>
+                </ListBox>
+              </StackPanel>
+            </StackPanel>
+          </Border>
+        </StackPanel>
+      </Border>
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>

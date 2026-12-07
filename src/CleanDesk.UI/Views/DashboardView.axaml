@@ -1,0 +1,73 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:CleanDesk.UI.ViewModels"
+             x:Class="CleanDesk.UI.Views.DashboardView"
+             x:DataType="vm:MainWindowViewModel">
+
+  <ScrollViewer>
+    <StackPanel Spacing="16">
+      <TextBlock Text="Resumen del Sistema" FontSize="22" FontWeight="Bold" Foreground="White" />
+
+      <Border Classes="card">
+        <Grid ColumnDefinitions="*, Auto" RowDefinitions="Auto, Auto, Auto" RowSpacing="8">
+          <TextBlock Text="Entorno Detectado" FontSize="14" FontWeight="SemiBold" Foreground="#93C5FD" />
+          <TextBlock Grid.Row="1" Text="{Binding DetectedOsName, StringFormat='Sistema Operativo: {0} (Modo sin privilegios Admin/sudo)'}" Foreground="#E2E8F0" />
+          <TextBlock Grid.Row="2" Text="{Binding DiskSummary}" Foreground="#94A3B8" />
+          <Button Grid.RowSpan="3" Grid.Column="1" Classes="primary"
+                  Content="⚡ Escaneo Rápido Completo"
+                  Command="{Binding RunQuickScanCommand}"
+                  IsEnabled="{Binding !IsBusy}"
+                  VerticalAlignment="Center" />
+        </Grid>
+      </Border>
+
+      <Grid ColumnDefinitions="*, *, *" ColumnSpacing="14">
+        <Border Grid.Column="0" Classes="card">
+          <StackPanel Spacing="10">
+            <TextBlock Text="📂 Descargas por Formato" FontSize="16" FontWeight="Bold" Foreground="White" />
+            <TextBlock Text="{Binding DownloadsPath}" FontSize="12" Foreground="#94A3B8" TextTrimming="CharacterEllipsis" />
+            <TextBlock Text="{Binding DownloadsQuickTotal}" FontSize="18" FontWeight="Bold" Foreground="#60A5FA" />
+            <TextBlock Text="Agrupa instaladores, comprimidos, PDFs, imágenes y más para eliminar o auto-organizar rápido."
+                       TextWrapping="Wrap" FontSize="12" Foreground="#CBD5E1" />
+            <Button Classes="primary" Content="Abrir Descargas"
+                    Command="{Binding NavigateCommand}"
+                    CommandParameter="{x:Static vm:NavSection.Downloads}" />
+          </StackPanel>
+        </Border>
+
+        <Border Grid.Column="1" Classes="card">
+          <StackPanel Spacing="10">
+            <TextBlock Text="🧹 Temporales y Cachés" FontSize="16" FontWeight="Bold" Foreground="White" />
+            <TextBlock Text="Rutas validadas por sistema operativo" FontSize="12" Foreground="#94A3B8" />
+            <TextBlock Text="{Binding TempsQuickTotal}" FontSize="18" FontWeight="Bold" Foreground="#34D399" />
+            <TextBlock Text="Detecta temporales del usuario, volcados antiguos, miniaturas y cachés opcionales de desarrollo."
+                       TextWrapping="Wrap" FontSize="12" Foreground="#CBD5E1" />
+            <Button Classes="safe" Content="Abrir Temporales"
+                    Command="{Binding NavigateCommand}"
+                    CommandParameter="{x:Static vm:NavSection.Temps}" />
+          </StackPanel>
+        </Border>
+
+        <Border Grid.Column="2" Classes="card">
+          <StackPanel Spacing="10">
+            <TextBlock Text="📦 Programas y Remanentes" FontSize="16" FontWeight="Bold" Foreground="White" />
+            <TextBlock Text="Solo apps de usuario (sistema oculto)" FontSize="12" Foreground="#94A3B8" />
+            <TextBlock Text="{Binding AppsQuickSummary}" FontSize="18" FontWeight="Bold" Foreground="#FBBF24" />
+            <TextBlock Text="Consulta apps instaladas, lanza su desinstalador oficial y limpia residuos en AppData / Library."
+                       TextWrapping="Wrap" FontSize="12" Foreground="#CBD5E1" />
+            <Button Classes="primary" Content="Abrir Programas"
+                    Command="{Binding NavigateCommand}"
+                    CommandParameter="{x:Static vm:NavSection.Apps}" />
+          </StackPanel>
+        </Border>
+      </Grid>
+
+      <Border Classes="card" IsVisible="{Binding LastActionReport, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
+        <StackPanel Spacing="6">
+          <TextBlock Text="Último Reporte de Operación" FontSize="14" FontWeight="Bold" Foreground="#FCD34D" />
+          <TextBlock Text="{Binding LastActionReport}" TextWrapping="Wrap" Foreground="#E2E8F0" />
+        </StackPanel>
+      </Border>
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>

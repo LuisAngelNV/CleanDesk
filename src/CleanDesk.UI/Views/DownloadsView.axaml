@@ -1,0 +1,91 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:CleanDesk.UI.ViewModels"
+             x:Class="CleanDesk.UI.Views.DownloadsView"
+             x:DataType="vm:MainWindowViewModel">
+
+  <Grid RowDefinitions="Auto, Auto, *, Auto" RowSpacing="12">
+
+    <!-- Header & Folder Bar -->
+    <StackPanel Grid.Row="0" Spacing="8">
+      <TextBlock Text="Triaje y Organización de Descargas por Formato" FontSize="20" FontWeight="Bold" Foreground="White" />
+      <Grid ColumnDefinitions="*, Auto, Auto" ColumnSpacing="8">
+        <TextBox Text="{Binding DownloadsPath}" IsReadOnly="True" VerticalContentAlignment="Center" />
+        <Button Grid.Column="1" Content="Cambiar carpeta..." Command="{Binding BrowseDownloadsFolderCommand}" IsEnabled="{Binding !IsBusy}" />
+        <Button Grid.Column="2" Classes="primary" Content="Escanear Descargas" Command="{Binding ScanDownloadsCommand}" IsEnabled="{Binding !IsBusy}" />
+      </Grid>
+    </StackPanel>
+
+    <!-- Filters Bar -->
+    <Border Grid.Row="1" Classes="card" Padding="12">
+      <Grid ColumnDefinitions="Auto, Auto, *, Auto" ColumnSpacing="12">
+        <CheckBox Content="Incluir subcarpetas" IsChecked="{Binding IncludeSubdirectories}" VerticalAlignment="Center" />
+        <ComboBox Grid.Column="1" ItemsSource="{Binding AgeFilterOptions}" SelectedIndex="{Binding SelectedAgeFilterIndex}" Width="170" />
+        <TextBox Grid.Column="2" PlaceholderText="Filtrar por nombre o extensión (ej. .exe, .pdf)..." Text="{Binding SearchFilter}" />
+        <TextBlock Grid.Column="3" Text="{Binding DownloadsSelectionSummary}" VerticalAlignment="Center" Foreground="#93C5FD" FontWeight="SemiBold" />
+      </Grid>
+    </Border>
+
+    <!-- Split Categories & Files List -->
+    <Grid Grid.Row="2" ColumnDefinitions="290, *" ColumnSpacing="14">
+
+      <!-- Categories -->
+      <Border Grid.Column="0" Classes="card" Padding="8">
+        <DockPanel>
+          <TextBlock DockPanel.Dock="Top" Text="Categorías por Formato" FontWeight="Bold" Foreground="#E2E8F0" Margin="6,4,6,8" />
+          <ListBox ItemsSource="{Binding DownloadCategories}" SelectedItem="{Binding SelectedCategory}" Background="Transparent">
+            <ListBox.ItemTemplate>
+              <DataTemplate x:DataType="vm:CategoryGroupViewModel">
+                <StackPanel Spacing="2" Margin="2,4">
+                  <TextBlock Text="{Binding DisplayName}" FontWeight="SemiBold" TextWrapping="Wrap" FontSize="13" />
+                  <StackPanel Orientation="Horizontal" Spacing="8">
+                    <TextBlock Text="{Binding FileCount, StringFormat='{}{0} archivos'}" FontSize="11" Foreground="#94A3B8" />
+                    <TextBlock Text="{Binding TotalSizeFormatted}" FontSize="11" Foreground="#60A5FA" FontWeight="Bold" />
+                  </StackPanel>
+                </StackPanel>
+              </DataTemplate>
+            </ListBox.ItemTemplate>
+          </ListBox>
+        </DockPanel>
+      </Border>
+
+      <!-- Files Table -->
+      <Border Grid.Column="1" Classes="card" Padding="10">
+        <DockPanel>
+          <Grid DockPanel.Dock="Top" ColumnDefinitions="*, Auto, Auto, Auto" ColumnSpacing="8" Margin="0,0,0,8">
+            <TextBlock Text="Archivos en la categoría seleccionada" FontWeight="Bold" Foreground="#E2E8F0" VerticalAlignment="Center" />
+            <Button Grid.Column="1" Content="Seleccionar visibles" Command="{Binding SelectAllInCurrentCategoryCommand}" FontSize="12" Padding="10,4" />
+            <Button Grid.Column="2" Content="Limpiar categoría" Command="{Binding ClearSelectionInCurrentCategoryCommand}" FontSize="12" Padding="10,4" />
+            <Button Grid.Column="3" Content="Limpiar todo" Command="{Binding ClearAllDownloadsSelectionCommand}" FontSize="12" Padding="10,4" />
+          </Grid>
+
+          <ListBox ItemsSource="{Binding VisibleCategoryFiles}" Background="Transparent">
+            <ListBox.ItemTemplate>
+              <DataTemplate x:DataType="vm:SelectableFileItem">
+                <Grid ColumnDefinitions="Auto, *, 75, 90, 130" ColumnSpacing="8" Margin="2,2">
+                  <CheckBox IsChecked="{Binding IsSelected}" VerticalAlignment="Center" />
+                  <TextBlock Grid.Column="1" Text="{Binding Name}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding FullPath}" />
+                  <TextBlock Grid.Column="2" Text="{Binding Extension}" VerticalAlignment="Center" Foreground="#94A3B8" FontSize="12" />
+                  <TextBlock Grid.Column="3" Text="{Binding SizeFormatted}" VerticalAlignment="Center" HorizontalAlignment="Right" Foreground="#60A5FA" FontWeight="SemiBold" FontSize="12" />
+                  <TextBlock Grid.Column="4" Text="{Binding ModifiedLocal}" VerticalAlignment="Center" HorizontalAlignment="Right" Foreground="#94A3B8" FontSize="11" />
+                </Grid>
+              </DataTemplate>
+            </ListBox.ItemTemplate>
+          </ListBox>
+        </DockPanel>
+      </Border>
+    </Grid>
+
+    <!-- Bottom Action Bar -->
+    <Border Grid.Row="3" Classes="card" Padding="12">
+      <Grid ColumnDefinitions="*, Auto, Auto, Auto" ColumnSpacing="10">
+        <TextBlock Text="Consejo: usa 'Simular' para confirmar el espacio a liberar antes de mover o enviar a Papelera."
+                   VerticalAlignment="Center" Foreground="#94A3B8" FontSize="12" TextWrapping="Wrap" />
+        <Button Grid.Column="1" Content="🔍 Simular (Dry-Run)" Command="{Binding DryRunDownloadsCommand}" IsEnabled="{Binding !IsBusy}" />
+        <Button Grid.Column="2" Classes="primary" Content="📁 Organizar en Subcarpetas" Command="{Binding OrganizeSelectedDownloadsCommand}" IsEnabled="{Binding !IsBusy}" />
+        <Button Grid.Column="3" Classes="safe" Content="🗑️ Enviar a Papelera" Command="{Binding TrashSelectedDownloadsCommand}" IsEnabled="{Binding !IsBusy}" />
+      </Grid>
+    </Border>
+
+  </Grid>
+</UserControl>

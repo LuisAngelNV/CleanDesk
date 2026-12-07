@@ -1,0 +1,113 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:CleanDesk.UI.ViewModels"
+        xmlns:views="using:CleanDesk.UI.Views"
+        x:Class="CleanDesk.UI.Views.MainWindow"
+        x:DataType="vm:MainWindowViewModel"
+        Title="CleanDesk — Limpiador Seguro y Organizador Multiplataforma"
+        Width="1120"
+        Height="740"
+        MinWidth="920"
+        MinHeight="620"
+        Background="#13161E">
+
+  <Grid ColumnDefinitions="265, *" RowDefinitions="Auto, *, Auto">
+
+    <!-- Top Header -->
+    <Border Grid.ColumnSpan="2" Grid.Row="0" Background="#171B24" BorderBrush="#262C3B" BorderThickness="0,0,0,1" Padding="18,12">
+      <Grid ColumnDefinitions="*, Auto">
+        <StackPanel Orientation="Horizontal" Spacing="12" VerticalAlignment="Center">
+          <Border Background="#2563EB" CornerRadius="6" Padding="8,4">
+            <TextBlock Text="CD" FontWeight="Bold" Foreground="White" FontSize="13" />
+          </Border>
+          <StackPanel>
+            <TextBlock Text="CleanDesk" FontSize="17" FontWeight="Bold" Foreground="White" />
+            <TextBlock Text="Limpieza segura y organización de Descargas (Windows / macOS)" FontSize="12" Foreground="#94A3B8" />
+          </StackPanel>
+        </StackPanel>
+
+        <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
+          <Border Background="#1E293B" BorderBrush="#334155" BorderThickness="1" CornerRadius="6" Padding="10,5">
+            <TextBlock Text="{Binding DetectedOsName, StringFormat='OS: {0}'}" Foreground="#E2E8F0" FontSize="12" FontWeight="SemiBold" />
+          </Border>
+          <Border Background="#064E3B" BorderBrush="#059669" BorderThickness="1" CornerRadius="6" Padding="10,5">
+            <TextBlock Text="Modo Seguro: Papelera" Foreground="#A7F3D0" FontSize="12" FontWeight="SemiBold" />
+          </Border>
+        </StackPanel>
+      </Grid>
+    </Border>
+
+    <!-- Left Multi-Menu Sidebar -->
+    <Border Grid.Column="0" Grid.Row="1" Background="#161922" BorderBrush="#262C3B" BorderThickness="0,0,1,0" Padding="12,16">
+      <DockPanel LastChildFill="False">
+        <StackPanel DockPanel.Dock="Top" Spacing="6">
+          <TextBlock Text="MULTI-MENÚ" FontSize="11" FontWeight="Bold" Foreground="#64748B" Margin="10,0,0,6" />
+
+          <Button Classes="nav"
+                  Classes.active="{Binding IsDashboardActive}"
+                  Command="{Binding NavigateCommand}"
+                  CommandParameter="{x:Static vm:NavSection.Dashboard}">
+            <TextBlock Text="🏠  Resumen General" />
+          </Button>
+
+          <Button Classes="nav"
+                  Classes.active="{Binding IsDownloadsActive}"
+                  Command="{Binding NavigateCommand}"
+                  CommandParameter="{x:Static vm:NavSection.Downloads}">
+            <TextBlock Text="📂  Descargas por Formato" />
+          </Button>
+
+          <Button Classes="nav"
+                  Classes.active="{Binding IsTempsActive}"
+                  Command="{Binding NavigateCommand}"
+                  CommandParameter="{x:Static vm:NavSection.Temps}">
+            <TextBlock Text="🧹  Temporales y Cachés" />
+          </Button>
+
+          <Button Classes="nav"
+                  Classes.active="{Binding IsAppsActive}"
+                  Command="{Binding NavigateCommand}"
+                  CommandParameter="{x:Static vm:NavSection.Apps}">
+            <TextBlock Text="📦  Programas y Remanentes" />
+          </Button>
+
+          <Button Classes="nav"
+                  Classes.active="{Binding IsExclusionsActive}"
+                  Command="{Binding NavigateCommand}"
+                  CommandParameter="{x:Static vm:NavSection.Exclusions}">
+            <TextBlock Text="🛡️  Exclusiones y Bitácora" />
+          </Button>
+        </StackPanel>
+
+        <Border DockPanel.Dock="Bottom" Classes="card" Padding="12" Margin="4,0">
+          <StackPanel Spacing="6">
+            <TextBlock Text="Protección Activa" FontSize="12" FontWeight="Bold" Foreground="#93C5FD" />
+            <TextBlock Text="Carpetas del sistema, credenciales (.ssh, llaves) y Documentos están bloqueados contra limpieza automática."
+                       TextWrapping="Wrap"
+                       FontSize="11"
+                       Foreground="#94A3B8" />
+          </StackPanel>
+        </Border>
+      </DockPanel>
+    </Border>
+
+    <!-- Main Content Area -->
+    <Grid Grid.Column="1" Grid.Row="1" Margin="20">
+      <views:DashboardView IsVisible="{Binding IsDashboardActive}" />
+      <views:DownloadsView IsVisible="{Binding IsDownloadsActive}" />
+      <views:TempsView IsVisible="{Binding IsTempsActive}" />
+      <views:AppsView IsVisible="{Binding IsAppsActive}" />
+      <views:ExclusionsView IsVisible="{Binding IsExclusionsActive}" />
+    </Grid>
+
+    <!-- Bottom Status Bar -->
+    <Border Grid.ColumnSpan="2" Grid.Row="2" Background="#171B24" BorderBrush="#262C3B" BorderThickness="0,1,0,0" Padding="16,8">
+      <Grid ColumnDefinitions="*, Auto, Auto">
+        <TextBlock Text="{Binding StatusMessage}" VerticalAlignment="Center" Foreground="#CBD5E1" FontSize="12" TextTrimming="CharacterEllipsis" />
+        <ProgressBar Grid.Column="1" IsIndeterminate="True" IsVisible="{Binding IsBusy}" Width="140" Height="6" Margin="12,0" VerticalAlignment="Center" />
+        <Button Grid.Column="2" Content="Cancelar" IsVisible="{Binding IsBusy}" Command="{Binding CancelActiveOperationCommand}" Padding="10,4" FontSize="12" />
+      </Grid>
+    </Border>
+
+  </Grid>
+</Window>
